@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PawStay — Luxury Pet Care &amp; Boarding{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --bg-soft: #EDE7DA;
+      --surface: #FFFFFF;
+      --surface-warm: #FAF8F3;
+      --forest: #313E2C;
+      --forest-dark: #253021;
+      --forest-light: #465740;
+      --terracotta: #9E6B43;
+      --terracotta-dark: #825431;
+      --text: #232A20;
+      --muted: #6C675B;
+      --border: #E5DEC9;
+      --danger: #B43C3C;
+      --warning: #B57322;
+      --success: #2F6B43;
+      --radius: 14px;
+      --shadow-sm: 0 2px 10px rgba(49, 62, 44, 0.04);
+      --shadow-md: 0 10px 30px rgba(49, 62, 44, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+    }
+
+    /* Top Navbar */
+    header.navbar {
+      background: rgba(246, 243, 236, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .navbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--forest);
+      color: #F6F3EC;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(49, 62, 44, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    nav.nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    nav.nav-links a:hover {
+      background: var(--bg-soft);
+      color: var(--text);
+    }
+
+    nav.nav-links a.active {
+      background: var(--forest);
+      color: #FAF8F3;
+      font-weight: 600;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .role-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .role-admin {
+      background: #E4ECE0;
+      color: #293824;
+      border: 1px solid #C8D7C1;
+    }
+
+    .role-user {
+      background: #F5E8D6;
+      color: #7B4E2A;
+      border: 1px solid #E5CEB0;
+    }
+
+    /* Main Layout */
+    main.container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 28px auto 48px;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1.32rem;
+      color: var(--text);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--forest);
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .alert {
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-success { background: #E7F2E8; color: #224B2C; border-color: #C7DFC9; }
+    .alert-danger { background: #FBE9E8; color: #882828; border-color: #F2C9C6; }
+    .alert-warning { background: #FAF0DF; color: #7C4F16; border-color: #EBD3AE; }
+    .alert-info { background: #E9F0F4; color: #24495C; border-color: #C7DAE4; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #EFEADF;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-warm);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #FCFBF7;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #D9D1C0;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #FCFBF8;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(49, 62, 44, 0.12);
+      background: #FFFFFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--forest);
+      color: #FAF8F3;
+    }
+    .btn-primary:hover { background: var(--forest-dark); }
+
+    .btn-terracotta {
+      background: var(--terracotta);
+      color: #FFFFFF;
+    }
+    .btn-terracotta:hover { background: var(--terracotta-dark); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-danger:hover { background: #962E2E; }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #E3DBC9; }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge-green { background: #E4F0E5; color: #24572F; }
+    .badge-blue { background: #E3ECE2; color: #2C4128; }
+    .badge-amber { background: #F7EBDA; color: #8A5824; }
+    .badge-red { background: #FAE5E4; color: #8E2C2C; }
+
+    details.edit-box summary {
+      cursor: pointer;
+      color: var(--forest);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    code {
+      background: var(--bg-soft);
+      color: var(--forest-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      background: #2C3828;
+      color: #E7E2D6;
+      margin-top: auto;
+      padding: 44px 24px 22px;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(231, 226, 214, 0.14);
+    }
+
+    @media (max-width: 860px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    .footer-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.05rem;
+      color: #FFFFFF;
+      margin: 0 0 12px;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+      font-size: 0.86rem;
+    }
+
+    .footer-links a {
+      color: #CEC7B6;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover { color: #FFFFFF; }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 18px;
+      font-size: 0.8rem;
+      color: #AFA796;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .social-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(231, 226, 214, 0.25);
+      display: grid;
+      place-items: center;
+      color: #E7E2D6;
+      font-size: 0.78rem;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% if current_user %}
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7" cy="8.5" r="2"/>
+            <circle cx="12" cy="6.5" r="2"/>
+            <circle cx="17" cy="8.5" r="2"/>
+            <circle cx="19" cy="13" r="1.8"/>
+            <circle cx="5" cy="13" r="1.8"/>
+            <path d="M12 11.5c-3.1 0-5.5 2.1-5.5 4.7 0 1.7 1.4 2.8 3.2 2.8.9 0 1.6-.3 2.3-.3s1.4.3 2.3.3c1.8 0 3.2-1.1 3.2-2.8 0-2.6-2.4-4.7-5.5-4.7z"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">PawStay</span>
+          <span class="brand-sub">Luxury Pet Boarding</span>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('pets_list') }}" class="{{ 'active' if request.endpoint == 'pets_list' else '' }}">Data Hewan</a>
+        <a href="{{ url_for('schedules_list') }}" class="{{ 'active' if request.endpoint == 'schedules_list' else '' }}">Jadwal Layanan</a>
+        <a href="{{ url_for('health_list') }}" class="{{ 'active' if request.endpoint == 'health_list' else '' }}">Vaksin &amp; Kondisi</a>
+        <a href="{{ url_for('admin_panel') }}" class="{{ 'active' if request.endpoint == 'admin_panel' else '' }}">Admin Panel</a>
+      </nav>
+
+      <div class="user-area">
+        <div class="user-chip">
+          <span style="font-weight: 600;">{{ current_user['username'] }}</span>
+          <span class="role-badge {{ 'role-admin' if current_user['role'] == 'ADMIN' else 'role-user' }}">
+            {{ current_user['role'] }}
+          </span>
+        </div>
+        <form action="{{ url_for('logout') }}" method="POST" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <span class="brand-emblem" style="background: rgba(255,255,255,0.12); width:36px; height:36px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="7" cy="8.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="8.5" r="2"/>
+                <path d="M12 11.5c-3.1 0-5.5 2.1-5.5 4.7 0 1.7 1.4 2.8 3.2 2.8.9 0 1.6-.3 2.3-.3s1.4.3 2.3.3c1.8 0 3.2-1.1 3.2-2.8 0-2.6-2.4-4.7-5.5-4.7z"/>
+              </svg>
+            </span>
+            <div>
+              <div style="font-family:'Playfair Display',Georgia,serif; font-size:1.15rem; font-weight:700; color:#fff;">PawStay</div>
+              <div style="font-size:0.62rem; letter-spacing:0.15em; color:#BDB5A3;">LUXURY PET BOARDING</div>
+            </div>
+          </div>
+          <p style="font-size:0.85rem; color:#CEC7B6; margin:0; max-width:260px;">
+            Dirawat penuh kasih, dipantau dengan teliti. Sistem penitipan &amp; grooming hewan berbasis Docker yang aman.
+          </p>
+          <div class="social-row" aria-hidden="true">
+            <span class="social-dot">IG</span>
+            <span class="social-dot">WA</span>
+            <span class="social-dot">YT</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Layanan</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('dashboard') }}">Dashboard Utama</a></li>
+            <li><a href="{{ url_for('pets_list') }}">Data Hewan Peliharaan</a></li>
+            <li><a href="{{ url_for('schedules_list', service_type='Grooming') }}">Paket Grooming</a></li>
+            <li><a href="{{ url_for('schedules_list', service_type='Titip Inap') }}">Titip Inap Suite</a></li>
+            <li><a href="{{ url_for('health_list') }}">Vaksin &amp; Kesehatan</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Keamanan</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('admin_panel') }}">Admin Panel &amp; Audit Log</a></li>
+            <li><span style="color:#CEC7B6;">Autentikasi &amp; Hash PBKDF2</span></li>
+            <li><span style="color:#CEC7B6;">RBAC &amp; Least Privilege</span></li>
+            <li><span style="color:#CEC7B6;">Proteksi CSRF &amp; SQLi</span></li>
+            <li><span style="color:#CEC7B6;">Non-Root Docker Container</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Zero Trust Active</h4>
+          <p style="font-size:0.84rem; color:#CEC7B6; margin:0 0 12px;">
+            Setiap akses diverifikasi ulang ke SQLite dan aktivitas penting tercatat ke Audit Log.
+          </p>
+          <span style="display:inline-block; padding:6px 12px; border-radius:8px; background:rgba(255,255,255,0.1); font-size:0.78rem; color:#F6F3EC;">
+            ● Containerized Flask + SQLite
+          </span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 PawStay Pet Boarding &amp; Care. Secure Containerized Application.</span>
+        <span>Authentication &bull; RBAC &bull; Least Privilege &bull; Non-Root</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

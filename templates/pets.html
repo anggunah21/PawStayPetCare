@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Data Hewan Peliharaan — PawStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Direktori Sahabat Berbulu</span>
+    <h1>Data Hewan Peliharaan</h1>
+    <p class="muted" style="margin: 6px 0 0;">Daftar lengkap hewan peliharaan terdaftar beserta informasi kontak pemilik.</p>
+  </div>
+  {% if current_user['role'] != 'ADMIN' %}
+    <span class="badge badge-amber">Mode Read-Only (Least Privilege)</span>
+  {% endif %}
+</div>
+
+{% if current_user['role'] == 'ADMIN' %}
+<div class="card">
+  <h2>Tambah Data Hewan Baru</h2>
+  <form method="POST" action="{{ url_for('pets_add') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div>
+        <label for="name">Nama Hewan</label>
+        <input id="name" name="name" required placeholder="Contoh: Milo">
+      </div>
+      <div>
+        <label for="species">Jenis Hewan</label>
+        <input id="species" name="species" required placeholder="Kucing / Anjing / Kelinci">
+      </div>
+      <div>
+        <label for="breed">Ras</label>
+        <input id="breed" name="breed" required placeholder="Contoh: British Shorthair">
+      </div>
+      <div>
+        <label for="age">Umur</label>
+        <input id="age" name="age" required placeholder="Contoh: 1.5 Tahun">
+      </div>
+      <div>
+        <label for="owner_name">Nama Pemilik</label>
+        <input id="owner_name" name="owner_name" required placeholder="Nama lengkap pemilik">
+      </div>
+      <div>
+        <label for="owner_phone">No. HP Pemilik</label>
+        <input id="owner_phone" name="owner_phone" required placeholder="08xxxxxxxxxx">
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn btn-primary">Simpan Data Hewan &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="page-header" style="margin-bottom: 16px;">
+    <h2 style="margin: 0;">Daftar Hewan ({{ pets|length }})</h2>
+    <form method="GET" action="{{ url_for('pets_list') }}" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input name="q" value="{{ query }}" placeholder="Cari nama, ras, pemilik..." style="width: 240px;">
+      <button type="submit" class="btn btn-secondary">Cari</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nama Hewan</th>
+          <th>Jenis &amp; Ras</th>
+          <th>Umur</th>
+          <th>Pemilik &amp; Kontak</th>
+          {% if current_user['role'] == 'ADMIN' %}
+          <th>Aksi (ADMIN)</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pets %}
+        <tr>
+          <td><span class="badge badge-blue">#{{ p['id'] }}</span></td>
+          <td><strong>{{ p['name'] }}</strong></td>
+          <td>{{ p['species'] }} &mdash; <span class="muted">{{ p['breed'] }}</span></td>
+          <td>{{ p['age'] }}</td>
+          <td>{{ p['owner_name'] }}<br><span class="muted">{{ p['owner_phone'] }}</span></td>
+          {% if current_user['role'] == 'ADMIN' %}
+          <td>
+            <details class="edit-box" style="margin-bottom: 6px;">
+              <summary>Ubah Data</summary>
+              <form method="POST" action="{{ url_for('pets_edit', pet_id=p['id']) }}" style="margin-top: 8px; min-width: 240px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="display:grid; gap:6px;">
+                  <input name="name" value="{{ p['name'] }}" required placeholder="Nama Hewan">
+                  <input name="species" value="{{ p['species'] }}" required placeholder="Jenis">
+                  <input name="breed" value="{{ p['breed'] }}" required placeholder="Ras">
+                  <input name="age" value="{{ p['age'] }}" required placeholder="Umur">
+                  <input name="owner_name" value="{{ p['owner_name'] }}" required placeholder="Pemilik">
+                  <input name="owner_phone" value="{{ p['owner_phone'] }}" required placeholder="No. HP">
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </div>
+              </form>
+            </details>
+            <form method="POST" action="{{ url_for('pets_delete', pet_id=p['id']) }}" onsubmit="return confirm('Hapus data hewan ini?');" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Tidak ada data hewan ditemukan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Paket Layanan — PawStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Grooming &amp; Titip Inap</span>
+    <h1>Jadwal Paket Layanan</h1>
+    <p class="muted" style="margin: 6px 0 0;">Pengelolaan reservasi paket <strong>Grooming</strong> dan <strong>Titip Inap</strong> untuk kenyamanan hewan kesayangan.</p>
+  </div>
+  {% if current_user['role'] != 'ADMIN' %}
+    <span class="badge badge-amber">Mode Read-Only (Least Privilege)</span>
+  {% endif %}
+</div>
+
+{% if current_user['role'] == 'ADMIN' %}
+<div class="card">
+  <h2>Buat Jadwal Layanan Baru</h2>
+  <form method="POST" action="{{ url_for('schedules_add') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div>
+        <label for="pet_id">Hewan Peliharaan</label>
+        <select id="pet_id" name="pet_id" required>
+          <option value="">-- Pilih Hewan --</option>
+          {% for pet in pets %}
+            <option value="{{ pet['id'] }}">{{ pet['name'] }} ({{ pet['species'] }} - {{ pet['owner_name'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="service_type">Jenis Layanan</label>
+        <select id="service_type" name="service_type" required>
+          <option value="Grooming">Grooming</option>
+          <option value="Titip Inap">Titip Inap</option>
+        </select>
+      </div>
+      <div>
+        <label for="package_name">Nama Paket</label>
+        <input id="package_name" name="package_name" required placeholder="Contoh: VIP Suite / Full Grooming">
+      </div>
+      <div>
+        <label for="start_date">Tanggal Mulai</label>
+        <input id="start_date" name="start_date" type="date" required>
+      </div>
+      <div>
+        <label for="end_date">Tanggal Selesai</label>
+        <input id="end_date" name="end_date" type="date" required>
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status" name="status" required>
+          <option value="Terjadwal">Terjadwal</option>
+          <option value="Berlangsung">Berlangsung</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 12px;">
+      <label for="notes">Catatan Layanan</label>
+      <input id="notes" name="notes" placeholder="Instruksi khusus pakan, sampo, dll.">
+    </div>
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn btn-primary">Tambah Jadwal &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="page-header" style="margin-bottom: 16px;">
+    <h2 style="margin: 0;">Daftar Jadwal ({{ schedules|length }})</h2>
+    <form method="GET" action="{{ url_for('schedules_list') }}" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <select name="service_type" style="width: 160px;">
+        <option value="">Semua Layanan</option>
+        <option value="Grooming" {{ 'selected' if service_filter == 'Grooming' else '' }}>Grooming</option>
+        <option value="Titip Inap" {{ 'selected' if service_filter == 'Titip Inap' else '' }}>Titip Inap</option>
+      </select>
+      <select name="status" style="width: 160px;">
+        <option value="">Semua Status</option>
+        <option value="Terjadwal" {{ 'selected' if status_filter == 'Terjadwal' else '' }}>Terjadwal</option>
+        <option value="Berlangsung" {{ 'selected' if status_filter == 'Berlangsung' else '' }}>Berlangsung</option>
+        <option value="Selesai" {{ 'selected' if status_filter == 'Selesai' else '' }}>Selesai</option>
+      </select>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hewan &amp; Pemilik</th>
+          <th>Layanan &amp; Paket</th>
+          <th>Periode</th>
+          <th>Status</th>
+          <th>Catatan</th>
+          {% if current_user['role'] == 'ADMIN' %}
+          <th>Aksi (ADMIN)</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in schedules %}
+        <tr>
+          <td><strong>{{ s['pet_name'] }}</strong> ({{ s['species'] }})<br><span class="muted">{{ s['owner_name'] }}</span></td>
+          <td><strong>{{ s['service_type'] }}</strong><br><span class="muted">{{ s['package_name'] }}</span></td>
+          <td>{{ s['start_date'] }}<br><span class="muted">s/d {{ s['end_date'] }}</span></td>
+          <td>
+            <span class="badge {{ 'badge-green' if s['status'] == 'Selesai' else ('badge-blue' if s['status'] == 'Berlangsung' else 'badge-amber') }}">
+              {{ s['status'] }}
+            </span>
+          </td>
+          <td>{{ s['notes'] or '-' }}</td>
+          {% if current_user['role'] == 'ADMIN' %}
+          <td>
+            <details class="edit-box" style="margin-bottom: 6px;">
+              <summary>Ubah Jadwal</summary>
+              <form method="POST" action="{{ url_for('schedules_edit', schedule_id=s['id']) }}" style="margin-top: 8px; min-width: 220px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="display:grid; gap:6px;">
+                  <select name="service_type">
+                    <option value="Grooming" {{ 'selected' if s['service_type'] == 'Grooming' else '' }}>Grooming</option>
+                    <option value="Titip Inap" {{ 'selected' if s['service_type'] == 'Titip Inap' else '' }}>Titip Inap</option>
+                  </select>
+                  <input name="package_name" value="{{ s['package_name'] }}" required>
+                  <input name="start_date" type="date" value="{{ s['start_date'] }}" required>
+                  <input name="end_date" type="date" value="{{ s['end_date'] }}" required>
+                  <select name="status">
+                    <option value="Terjadwal" {{ 'selected' if s['status'] == 'Terjadwal' else '' }}>Terjadwal</option>
+                    <option value="Berlangsung" {{ 'selected' if s['status'] == 'Berlangsung' else '' }}>Berlangsung</option>
+                    <option value="Selesai" {{ 'selected' if s['status'] == 'Selesai' else '' }}>Selesai</option>
+                  </select>
+                  <input name="notes" value="{{ s['notes'] }}" placeholder="Catatan">
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </div>
+              </form>
+            </details>
+            <form method="POST" action="{{ url_for('schedules_delete', schedule_id=s['id']) }}" onsubmit="return confirm('Hapus jadwal ini?');" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Belum ada jadwal layanan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

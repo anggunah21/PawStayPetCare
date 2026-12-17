@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Vaksin &amp; Kondisi Hewan — PawStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Health &amp; Wellness Monitoring</span>
+    <h1>Riwayat Vaksin &amp; Kondisi Hewan</h1>
+    <p class="muted" style="margin: 6px 0 0;">Catatan imunisasi, alergi, dan pemeriksaan kondisi kesehatan selama masa penitipan.</p>
+  </div>
+  {% if current_user['role'] != 'ADMIN' %}
+    <span class="badge badge-amber">Mode Read-Only (Least Privilege)</span>
+  {% endif %}
+</div>
+
+{% if current_user['role'] == 'ADMIN' %}
+<div class="card">
+  <h2>Tambah Riwayat Vaksin / Kondisi</h2>
+  <form method="POST" action="{{ url_for('health_add') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div>
+        <label for="pet_id">Hewan Peliharaan</label>
+        <select id="pet_id" name="pet_id" required>
+          <option value="">-- Pilih Hewan --</option>
+          {% for pet in pets %}
+            <option value="{{ pet['id'] }}">{{ pet['name'] }} ({{ pet['species'] }} - {{ pet['owner_name'] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="vaccine_name">Nama Vaksin</label>
+        <input id="vaccine_name" name="vaccine_name" required placeholder="Contoh: Rabies / Tricat">
+      </div>
+      <div>
+        <label for="vaccine_date">Tanggal Vaksin</label>
+        <input id="vaccine_date" name="vaccine_date" type="date" required>
+      </div>
+      <div>
+        <label for="health_condition">Kondisi Kesehatan</label>
+        <input id="health_condition" name="health_condition" required placeholder="Contoh: Sehat & Aktif">
+      </div>
+      <div>
+        <label for="allergies">Alergi</label>
+        <input id="allergies" name="allergies" placeholder="Contoh: Tidak ada / Alergi ayam">
+      </div>
+      <div>
+        <label for="vet_notes">Catatan Petugas / Dokter</label>
+        <input id="vet_notes" name="vet_notes" placeholder="Catatan pemeriksaan">
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn btn-primary">Simpan Riwayat Kesehatan &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Daftar Riwayat Kesehatan ({{ records|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hewan &amp; Pemilik</th>
+          <th>Vaksin &amp; Tanggal</th>
+          <th>Kondisi</th>
+          <th>Alergi</th>
+          <th>Catatan</th>
+          {% if current_user['role'] == 'ADMIN' %}
+          <th>Aksi (ADMIN)</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><strong>{{ r['pet_name'] }}</strong> ({{ r['species'] }})<br><span class="muted">{{ r['owner_name'] }}</span></td>
+          <td><strong>{{ r['vaccine_name'] }}</strong><br><span class="muted">{{ r['vaccine_date'] }}</span></td>
+          <td>{{ r['health_condition'] }}</td>
+          <td>
+            <span class="badge {{ 'badge-red' if r['allergies'] and r['allergies']|lower != 'tidak ada' else 'badge-green' }}">
+              {{ r['allergies'] }}
+            </span>
+          </td>
+          <td>{{ r['vet_notes'] or '-' }}</td>
+          {% if current_user['role'] == 'ADMIN' %}
+          <td>
+            <details class="edit-box" style="margin-bottom: 6px;">
+              <summary>Ubah Catatan</summary>
+              <form method="POST" action="{{ url_for('health_edit', record_id=r['id']) }}" style="margin-top: 8px; min-width: 220px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="display:grid; gap:6px;">
+                  <input name="vaccine_name" value="{{ r['vaccine_name'] }}" required>
+                  <input name="vaccine_date" type="date" value="{{ r['vaccine_date'] }}" required>
+                  <input name="health_condition" value="{{ r['health_condition'] }}" required>
+                  <input name="allergies" value="{{ r['allergies'] }}" required>
+                  <input name="vet_notes" value="{{ r['vet_notes'] }}" placeholder="Catatan">
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </div>
+              </form>
+            </details>
+            <form method="POST" action="{{ url_for('health_delete', record_id=r['id']) }}" onsubmit="return confirm('Hapus catatan kesehatan ini?');" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Belum ada catatan vaksin atau kondisi hewan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Version control & editor
+.git
+.gitignore
+.vscode
+.idea
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Secrets & local runtime database (never bake into Docker image)
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Documentation & reports
+*.md
+*.pdf
+screenshots/

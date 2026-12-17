@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel &amp; Security Monitoring — PawStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">RBAC &amp; Zero Trust Center</span>
+    <h1>Admin Panel &amp; Security Monitoring</h1>
+    <p class="muted" style="margin: 6px 0 0;">Halaman khusus <strong>ADMIN</strong> untuk verifikasi runtime container, manajemen akun RBAC, dan audit log aktivitas.</p>
+  </div>
+  <span class="role-badge role-admin">AUTHORIZED: ADMIN</span>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Verifikasi Keamanan Runtime &amp; Container</h2>
+    <table>
+      <tr>
+        <th>OS User Aktif</th>
+        <td><code>{{ runtime_info.os_user }}</code></td>
+      </tr>
+      <tr>
+        <th>UID Proses</th>
+        <td><code>{{ runtime_info.uid }}</code></td>
+      </tr>
+      <tr>
+        <th>Status Non-Root</th>
+        <td>
+          {% if runtime_info.is_non_root == True %}
+            <span class="badge badge-green">AMAN (Non-Root User)</span>
+          {% elif runtime_info.is_non_root == False %}
+            <span class="badge badge-red">PERINGATAN (Running as root)</span>
+          {% else %}
+            <span class="badge badge-amber">{{ runtime_info.is_non_root }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>FLASK_SECRET_KEY via Env</th>
+        <td>
+          {% if runtime_info.secret_key_from_env %}
+            <span class="badge badge-green">Aktif dari Environment Variable</span>
+          {% else %}
+            <span class="badge badge-amber">Fallback Acak Ephemeral</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Lokasi Database SQLite</th>
+        <td><code>{{ runtime_info.database_path }}</code></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Tambah Akun Pengguna (RBAC)</h2>
+    <form method="POST" action="{{ url_for('admin_add_user') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div style="display: grid; gap: 12px;">
+        <div>
+          <label for="username">Username</label>
+          <input id="username" name="username" required placeholder="Contoh: staf_baru">
+        </div>
+        <div>
+          <label for="full_name">Nama Lengkap</label>
+          <input id="full_name" name="full_name" required placeholder="Nama pengguna">
+        </div>
+        <div>
+          <label for="role">Role (Least Privilege)</label>
+          <select id="role" name="role" required>
+            <option value="USER">USER (Read-Only)</option>
+            <option value="ADMIN">ADMIN (Full CRUD)</option>
+          </select>
+        </div>
+        <div>
+          <label for="password">Password (minimal 8 karakter)</label>
+          <input id="password" name="password" type="password" minlength="8" required placeholder="********">
+        </div>
+        <button type="submit" class="btn btn-primary">Buat Akun &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Daftar Akun Terdaftar</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Nama Lengkap</th>
+          <th>Role</th>
+          <th>Dibuat Pada</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>#{{ u['id'] }}</td>
+          <td><code>{{ u['username'] }}</code></td>
+          <td>{{ u['full_name'] }}</td>
+          <td>
+            <span class="role-badge {{ 'role-admin' if u['role'] == 'ADMIN' else 'role-user' }}">
+              {{ u['role'] }}
+            </span>
+          </td>
+          <td class="muted">{{ u['created_at'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Audit Log Aktivitas (Zero Trust Monitoring)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Aksi</th>
+          <th>Detail</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="muted">{{ log['created_at'] }}</td>
+          <td><code>{{ log['username'] }}</code></td>
+          <td>{{ log['role'] }}</td>
+          <td>
+            <span class="badge {{ 'badge-red' if log['action'] in ('LOGIN_FAILED', 'ACCESS_DENIED') else 'badge-blue' }}">
+              {{ log['action'] }}
+            </span>
+          </td>
+          <td>{{ log['detail'] }}</td>
+          <td class="muted">{{ log['ip_address'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Belum ada log aktivitas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
